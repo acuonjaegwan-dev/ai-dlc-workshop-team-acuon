@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0.36
+    container_name: tableorder-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpassword}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  auth-service:
+    build: ./auth-service
+    container_name: tableorder-auth
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_ROOT_PASSWORD:-rootpassword}
+      JWT_SECRET: ${JWT_SECRET:-localDevSecretKeyMustBeAtLeast256BitsLongForHmacSha2024}
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  store-service:
+    build: ./store-service
+    container_name: tableorder-store
+    ports:
+      - "8082:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_ROOT_PASSWORD:-rootpassword}
+      ORDER_SERVICE_URL: http://order-service:8080
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: tableorder-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      AUTH_SERVICE_URL: http://auth-service:8080
+      STORE_SERVICE_URL: http://store-service:8080
+      MENU_SERVICE_URL: http://menu-service:8080
+      ORDER_SERVICE_URL: http://order-service:8080
+      JWT_SECRET: ${JWT_SECRET:-localDevSecretKeyMustBeAtLeast256BitsLongForHmacSha2024}
+    depends_on:
+      - auth-service
+      - store-service
+
+volumes:
+  mysql-data:

@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-04-30T09:00:00Z
-- **Current Stage**: CONSTRUCTION - NFR Requirements (Unit 1)
+- **Current Stage**: CONSTRUCTION - Code Generation (Unit 1)
 
 ## Workspace State
 - **Existing Code**: No
@@ -28,7 +28,7 @@
 - [x] INCEPTION - Application Design
 - [x] INCEPTION - Units Generation
 - [x] CONSTRUCTION - Functional Design
-- [ ] CONSTRUCTION - NFR Requirements
-- [ ] CONSTRUCTION - NFR Design
-- [ ] CONSTRUCTION - Code Generation
+- [x] CONSTRUCTION - NFR Requirements
+- [x] CONSTRUCTION - NFR Design
+- [x] CONSTRUCTION - Code Generation
 - [ ] CONSTRUCTION - Build and Test
